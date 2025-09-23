@@ -1,5 +1,4 @@
 """Family Safety enums."""
-
 from enum import Enum
 
 class OverrideTarget(Enum):

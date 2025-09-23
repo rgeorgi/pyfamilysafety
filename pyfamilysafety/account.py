@@ -9,7 +9,7 @@ from urllib.parse import quote_plus
 from .api import FamilySafetyAPI
 from .device import Device
 from .application import Application
-from .enum import OverrideTarget, OverrideType
+from .enums import OverrideTarget, OverrideType
 from .helpers import localise_datetime, API_TIMEZONE
 
 _LOGGER = logging.getLogger(__name__)
