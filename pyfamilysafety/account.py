@@ -4,8 +4,10 @@
 import asyncio
 import logging
 from datetime import datetime, date, time
+from typing import Literal
 from urllib.parse import quote_plus
 
+from schedule import Schedule
 from .api import FamilySafetyAPI
 from .device import Device
 from .application import Application
@@ -35,11 +37,16 @@ class Account:
         self._api: FamilySafetyAPI = api
         self.account_balance: float = 0.0
         self.account_currency: str = ""
+        self.screentime_schedules: list[Schedule] = []
 
     async def update(self) -> None:
         """Update all account details."""
         await self.get_screentime_usage()
-        coros = [self._get_devices(), self._get_overrides(), self._get_applications(), self._get_account_balance()]
+        coros = [self._get_devices(),
+                 self._get_overrides(),
+                 self._get_applications(),
+                 self._get_account_balance(),
+                 self._get_screentime_schedules()]
         await asyncio.gather(*coros)
 
     async def _get_devices(self) -> list[Device]:
@@ -81,6 +88,44 @@ class Account:
         if len(balances) == 1:
             self.account_balance = balances[0]["balance"]
             self.account_currency = balances[0]["currency"]
+
+    async def _get_screentime_schedules(self,
+                                       platform: str = "Windows",
+                                       date: date = datetime.now().date(), ):
+        response = await self._api.send_request(
+            endpoint="get_user_schedules",
+            headers={
+                "Plat-Info": platform
+            },
+            USER_ID=self.user_id,
+            TIME=date.isoformat()
+        )
+        schedules = [Schedule(**s) for s in response.get("json")['schedules']]
+        self.screentime_schedules = schedules
+
+    def get_screentime_limit_for_day(self,
+                                     date: date = datetime.now().date(),
+                                     day: str = None,
+                                     platform: Literal["Windows","Xbox"] = "Windows",
+                                     ):
+        """Retrieve the screentime schedules for a specific date or day
+        by week day name"""
+        if day:
+            day_name = day.lower()
+        else:
+            day_name = date.strftime("%A").lower()
+
+
+        # Filter by platform (Xbox or Windows)
+        schedule = [s for s in self.screentime_schedules
+                    if s.appliesTo.lower() == platform.lower()][0]
+
+        # Return the restriction for that day
+        daily_restriction = [r for r in schedule.dailyRestrictions
+                             if r.day.lower() == day_name.lower()][0]
+
+        return daily_restriction
+
 
     async def get_screentime_usage(self,
                                    start_time: datetime = None,

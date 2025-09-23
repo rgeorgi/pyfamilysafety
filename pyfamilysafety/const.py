@@ -68,6 +68,10 @@ ENDPOINTS = {
         "url": "{BASE_URL}/v1/activityreport/searchactivity/{USER_ID}?beginTime={BEGIN_TIME}&endTime={END_TIME}",
         "method": "GET"
     },
+    "get_user_schedules": {
+        "url": "{BASE_URL}/v4/devicelimits/schedules/{USER_ID}?time={TIME}",
+        "method": "GET"
+    },
     "get_override_device_restrictions": {
         "url": "{BASE_URL}/v1/devicelimits/{USER_ID}/overrides",
         "method": "GET"
