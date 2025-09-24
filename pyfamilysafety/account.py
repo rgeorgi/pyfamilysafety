@@ -7,7 +7,7 @@ from datetime import datetime, date, time
 from typing import Literal
 from urllib.parse import quote_plus
 
-from schedule import Schedule
+from .schedule import Schedule
 from .api import FamilySafetyAPI
 from .device import Device
 from .application import Application
